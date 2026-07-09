@@ -25,3 +25,33 @@ describe('Test paragraph token type', function () {
     expect(tokens[7].type).toBe('text');
   });
 });
+
+describe('Test GFM table cell splitting', function () {
+  it('should keep an empty cell instead of merging its neighbour', function () {
+    const md = [
+      '| a | b | c | d |',
+      '| --- | --- | --- | --- |',
+      '| one | two |  | four |'
+    ].join('\n');
+
+    const tokens = marked.lexer(md);
+    const table = tokens[0];
+
+    expect(table.type).toBe('table');
+    // the empty 3rd cell must be preserved so column 4 keeps its own value
+    expect(table.cells[0]).toEqual(['one', 'two', '', 'four']);
+  });
+
+  it('should render an escaped pipe as a literal pipe', function () {
+    const md = [
+      '| type |',
+      '| --- |',
+      '| string\\|ReactNode |'
+    ].join('\n');
+
+    const tokens = marked.lexer(md);
+    const table = tokens[0];
+
+    expect(table.cells[0]).toEqual(['string|ReactNode']);
+  });
+});
