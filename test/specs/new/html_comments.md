@@ -54,3 +54,11 @@ comment
 <!---> not a comment -->
 
 <!-- <!-- not a comment? --> -->
+
+### Example 13
+
+<!-- comment --!>
+
+### Example 14
+
+x <!-- comment --!> y
