@@ -54,3 +54,14 @@ comment
 <!---> not a comment -->
 
 <!-- <!-- not a comment? --> -->
+
+### Example 13
+
+<!-- comment closed with a bang --!>
+
+### Example 14
+
+<!-- multi
+line
+comment closed with a bang
+--!>
