@@ -340,6 +340,46 @@ a | b
       });
     });
 
+    it('trailing blank line separates list from following block', () => {
+      expectTokens({
+        md: `- item 1
+- item 2
+
+paragraph`,
+        tokens: [
+          {
+            type: 'list',
+            raw: '- item 1\n- item 2',
+            ordered: false,
+            start: '',
+            loose: false,
+            items: [
+              jasmine.objectContaining({
+                type: 'list_item',
+                raw: '- item 1'
+              }),
+              jasmine.objectContaining({
+                type: 'list_item',
+                raw: '- item 2',
+                text: 'item 2',
+                tokens: [{
+                  type: 'text',
+                  raw: 'item 2',
+                  text: 'item 2',
+                  tokens: [{ type: 'text', raw: 'item 2', text: 'item 2' }]
+                }]
+              })
+            ]
+          },
+          { type: 'space', raw: '\n\n' },
+          jasmine.objectContaining({
+            type: 'paragraph',
+            raw: 'paragraph'
+          })
+        ]
+      });
+    });
+
     it('ordered', () => {
       expectTokens({
         md: `
