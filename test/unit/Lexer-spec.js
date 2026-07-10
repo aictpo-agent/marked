@@ -301,7 +301,7 @@ a | b
         tokens: [
           {
             type: 'list',
-            raw: '- item 1\n- item 2\n',
+            raw: '- item 1\n- item 2',
             ordered: false,
             start: '',
             loose: false,
@@ -322,11 +322,11 @@ a | b
               },
               {
                 type: 'list_item',
-                raw: '- item 2\n',
+                raw: '- item 2',
                 task: false,
                 checked: undefined,
                 loose: false,
-                text: 'item 2\n',
+                text: 'item 2',
                 tokens: [{
                   type: 'text',
                   raw: 'item 2',
@@ -349,7 +349,7 @@ a | b
         tokens: jasmine.arrayContaining([
           jasmine.objectContaining({
             type: 'list',
-            raw: '1. item 1\n2. item 2\n',
+            raw: '1. item 1\n2. item 2',
             ordered: true,
             start: 1,
             items: [
@@ -357,7 +357,7 @@ a | b
                 raw: '1. item 1'
               }),
               jasmine.objectContaining({
-                raw: '2. item 2\n'
+                raw: '2. item 2'
               })
             ]
           })
@@ -374,7 +374,7 @@ a | b
         tokens: jasmine.arrayContaining([
           jasmine.objectContaining({
             type: 'list',
-            raw: '1) item 1\n2) item 2\n',
+            raw: '1) item 1\n2) item 2',
             ordered: true,
             start: 1,
             items: [
@@ -382,7 +382,7 @@ a | b
                 raw: '1) item 1'
               }),
               jasmine.objectContaining({
-                raw: '2) item 2\n'
+                raw: '2) item 2'
               })
             ]
           })
@@ -399,7 +399,7 @@ a | b
         tokens: jasmine.arrayContaining([
           jasmine.objectContaining({
             type: 'list',
-            raw: '2. item 1\n3. item 2\n',
+            raw: '2. item 1\n3. item 2',
             ordered: true,
             start: 2,
             items: [
@@ -407,7 +407,7 @@ a | b
                 raw: '2. item 1'
               }),
               jasmine.objectContaining({
-                raw: '3. item 2\n'
+                raw: '3. item 2'
               })
             ]
           })
@@ -425,7 +425,7 @@ a | b
         tokens: jasmine.arrayContaining([
           jasmine.objectContaining({
             type: 'list',
-            raw: '- item 1\n\n- item 2\n',
+            raw: '- item 1\n\n- item 2',
             loose: true
           })
         ])
@@ -441,7 +441,7 @@ a | b
         tokens: jasmine.arrayContaining([
           jasmine.objectContaining({
             type: 'list',
-            raw: '- [ ] item 1\n- [x] item 2\n',
+            raw: '- [ ] item 1\n- [x] item 2',
             items: [
               jasmine.objectContaining({
                 raw: '- [ ] item 1',
@@ -449,11 +449,43 @@ a | b
                 checked: false
               }),
               jasmine.objectContaining({
-                raw: '- [x] item 2\n',
+                raw: '- [x] item 2',
                 task: true,
                 checked: true
               })
             ]
+          })
+        ])
+      });
+    });
+
+    it('space after list', () => {
+      expectTokens({
+        md: `
+- item 1
+- item 2
+
+paragraph
+`,
+        tokens: jasmine.arrayContaining([
+          jasmine.objectContaining({
+            type: 'list',
+            raw: '- item 1\n- item 2',
+            items: jasmine.arrayContaining([
+              jasmine.objectContaining({
+                raw: '- item 2',
+                text: 'item 2',
+                tokens: [
+                  jasmine.objectContaining({ type: 'text', text: 'item 2' })
+                ]
+              })
+            ])
+          }),
+          { type: 'space', raw: '\n\n' },
+          jasmine.objectContaining({
+            type: 'paragraph',
+            raw: 'paragraph',
+            text: 'paragraph'
           })
         ])
       });

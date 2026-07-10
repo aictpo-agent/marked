@@ -304,6 +304,19 @@ module.exports = class Tokenizer {
         });
       }
 
+      // Trailing blank line(s) after the last item belong to the document,
+      // not to the list item. Move them back into src so the Lexer emits a
+      // top-level `space` token between the list and the next block instead
+      // of nesting a stray `space` inside the last list_item.
+      const lastItem = list.items[list.items.length - 1];
+      const trimmed = rtrim(lastItem.raw, '\n');
+      const removed = lastItem.raw.length - trimmed.length;
+      if (removed > 0) {
+        lastItem.raw = trimmed;
+        lastItem.text = rtrim(lastItem.text, '\n');
+        list.raw = list.raw.substring(0, list.raw.length - removed);
+      }
+
       return list;
     }
   }
