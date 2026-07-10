@@ -226,6 +226,11 @@ export class Tokenizer {
         if (!endEarly) {
           const nextBulletRegex = new RegExp(`^ {0,${Math.min(3, indent - 1)}}(?:[*+-]|\\d{1,9}[.)])((?: [^\\n]*)?(?:\\n|$))`);
           const hrRegex = new RegExp(`^ {0,${Math.min(3, indent - 1)}}((?:- *){3,}|(?:_ *){3,}|(?:\\* *){3,})(?:\\n+|$)`);
+          const fenceRegex = new RegExp(`^ {0,${Math.min(3, indent - 1)}}(?:\`\`\`|~~~)`);
+
+          // Track whether the following lines sit inside an open fenced code
+          // block; blank/unindented lines within a fence must stay in the item.
+          let isInCodeBlock = false;
 
           // Check if following lines should be included in List Item
           while (src) {
@@ -237,19 +242,27 @@ export class Tokenizer {
               line = line.replace(/^ {1,4}(?=( {4})*[^ ])/g, '  ');
             }
 
+            // A fence line delimits (opens or closes) a fenced code block; the
+            // delimiter itself belongs to the item either way.
+            const isFence = fenceRegex.test(line);
+            const lineInCodeBlock = isInCodeBlock || isFence;
+            if (isFence) {
+              isInCodeBlock = !isInCodeBlock;
+            }
+
             // End list item if found start of new bullet
-            if (nextBulletRegex.test(line)) {
+            if (nextBulletRegex.test(line) && !lineInCodeBlock) {
               break;
             }
 
             // Horizontal rule found
-            if (hrRegex.test(src)) {
+            if (hrRegex.test(src) && !lineInCodeBlock) {
               break;
             }
 
             if (line.search(/[^ ]/) >= indent || !line.trim()) { // Dedent if possible
               itemContents += '\n' + line.slice(indent);
-            } else if (!blankLine) { // Until blank line, item doesn't need indentation
+            } else if (!blankLine || lineInCodeBlock) { // Until blank line (outside a fence), item doesn't need indentation
               itemContents += '\n' + line;
             } else { // Otherwise, improper indentation ends this item
               break;
