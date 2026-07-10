@@ -278,7 +278,7 @@ module.exports = class Tokenizer {
         }
 
         // Check for task list items
-        istask = /^\[[ xX]\] /.test(item);
+        istask = this.options.gfm && /^\[[ xX]\] /.test(item);
         ischecked = undefined;
         if (istask) {
           ischecked = item[1] !== ' ';

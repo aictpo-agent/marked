@@ -458,6 +458,34 @@ a | b
         ])
       });
     });
+
+    it('task not gfm', () => {
+      expectTokens({
+        md: `
+- [ ] item 1
+- [x] item 2
+`,
+        options: { gfm: false },
+        tokens: jasmine.arrayContaining([
+          jasmine.objectContaining({
+            type: 'list',
+            raw: '- [ ] item 1\n- [x] item 2\n',
+            items: [
+              jasmine.objectContaining({
+                raw: '- [ ] item 1',
+                task: false,
+                text: '[ ] item 1'
+              }),
+              jasmine.objectContaining({
+                raw: '- [x] item 2\n',
+                task: false,
+                text: '[x] item 2\n'
+              })
+            ]
+          })
+        ])
+      });
+    });
   });
 
   describe('html', () => {
