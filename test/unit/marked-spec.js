@@ -71,3 +71,29 @@ describe('Test paragraph token type', function () {
     expect(tokens[7].type).toBe('text');
   });
 });
+
+describe('Test links followed by parentheses', function () {
+  it('should not swallow following parenthesized text into the link (#1416)', function () {
+    const md = '[Marco Pracucci](https://twitter.com/pracucci) ([Voxnest](https://voxnest.com))';
+
+    const html = marked(md, { headerIds: false }).trim();
+
+    expect(html).toBe('<p><a href="https://twitter.com/pracucci">Marco Pracucci</a> (<a href="https://voxnest.com">Voxnest</a>)</p>');
+  });
+
+  it('should parse a link wrapped in literal parentheses', function () {
+    const md = '([Voxnest](https://voxnest.com))';
+
+    const html = marked(md, { headerIds: false }).trim();
+
+    expect(html).toBe('<p>(<a href="https://voxnest.com">Voxnest</a>)</p>');
+  });
+
+  it('should still handle balanced parentheses inside the destination', function () {
+    const md = '[a](http://x.com/(foo))';
+
+    const html = marked(md, { headerIds: false }).trim();
+
+    expect(html).toBe('<p><a href="http://x.com/(foo)">a</a></p>');
+  });
+});
