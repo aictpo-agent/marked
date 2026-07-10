@@ -458,6 +458,36 @@ a | b
         ])
       });
     });
+
+    it('no task when gfm is disabled', () => {
+      expectTokens({
+        md: `
+- [ ] item 1
+- [x] item 2
+`,
+        options: { gfm: false },
+        tokens: jasmine.arrayContaining([
+          jasmine.objectContaining({
+            type: 'list',
+            raw: '- [ ] item 1\n- [x] item 2\n',
+            items: [
+              jasmine.objectContaining({
+                raw: '- [ ] item 1',
+                task: undefined,
+                checked: undefined,
+                text: '[ ] item 1'
+              }),
+              jasmine.objectContaining({
+                raw: '- [x] item 2\n',
+                task: undefined,
+                checked: undefined,
+                text: '[x] item 2\n'
+              })
+            ]
+          })
+        ])
+      });
+    });
   });
 
   describe('html', () => {
