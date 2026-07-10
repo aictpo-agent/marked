@@ -165,7 +165,7 @@ export class Tokenizer {
     let cap = this.rules.block.list.exec(src);
     if (cap) {
       let raw, istask, ischecked, indent, i, blankLine, endsWithBlankLine,
-        line, nextLine, rawLine, itemContents, endEarly;
+        line, nextLine, rawLine, itemContents, endEarly, isFencedCode;
 
       let bull = cap[1].trim();
       const isordered = bull.length > 1;
@@ -226,6 +226,9 @@ export class Tokenizer {
         if (!endEarly) {
           const nextBulletRegex = new RegExp(`^ {0,${Math.min(3, indent - 1)}}(?:[*+-]|\\d{1,9}[.)])((?: [^\\n]*)?(?:\\n|$))`);
           const hrRegex = new RegExp(`^ {0,${Math.min(3, indent - 1)}}((?:- *){3,}|(?:_ *){3,}|(?:\\* *){3,})(?:\\n+|$)`);
+          const fencesBeginRegex = new RegExp(`^ {0,${Math.min(3, indent - 1)}}(?:\`\`\`|~~~)`);
+
+          isFencedCode = false;
 
           // Check if following lines should be included in List Item
           while (src) {
@@ -235,6 +238,12 @@ export class Tokenizer {
             // Re-align to follow commonmark nesting rules
             if (this.options.pedantic) {
               line = line.replace(/^ {1,4}(?=( {4})*[^ ])/g, '  ');
+            }
+
+            // Check if line is a code fence; the toggle keeps blank lines
+            // inside a fenced code block from ending the list item early
+            if (fencesBeginRegex.test(line)) {
+              isFencedCode = !isFencedCode;
             }
 
             // End list item if found start of new bullet
@@ -255,7 +264,7 @@ export class Tokenizer {
               break;
             }
 
-            if (!blankLine && !line.trim()) { // Check if current line is blank
+            if (!isFencedCode && !blankLine && !line.trim()) { // Check if current line is blank
               blankLine = true;
             }
 
