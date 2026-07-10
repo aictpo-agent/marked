@@ -227,6 +227,20 @@ export class Tokenizer {
           const nextBulletRegex = new RegExp(`^ {0,${Math.min(3, indent - 1)}}(?:[*+-]|\\d{1,9}[.)])((?: [^\\n]*)?(?:\\n|$))`);
           const hrRegex = new RegExp(`^ {0,${Math.min(3, indent - 1)}}((?:- *){3,}|(?:_ *){3,}|(?:\\* *){3,})(?:\\n+|$)`);
 
+          // Detect an opening/closing fenced code block delimiter so that a
+          // fence opened inside the item keeps the item open across blank or
+          // under-indented lines (only close on same char, length >= opener).
+          const codeFenceStartRegex = /^ {0,3}(`{3,}(?=[^`\n]*$)|~{3,})/;
+          const codeFenceEndRegex = /^ {0,3}(`{3,}|~{3,}) *$/;
+          let openFence = null; // { char, len } while inside a fenced code block
+
+          // A fence can open on the item's first line (the bullet line itself),
+          // which is consumed above and never seen by the loop below.
+          const firstFence = codeFenceStartRegex.exec(itemContents);
+          if (firstFence) {
+            openFence = { char: firstFence[1][0], len: firstFence[1].length };
+          }
+
           // Check if following lines should be included in List Item
           while (src) {
             rawLine = src.split('\n', 1)[0];
@@ -237,19 +251,37 @@ export class Tokenizer {
               line = line.replace(/^ {1,4}(?=( {4})*[^ ])/g, '  ');
             }
 
-            // End list item if found start of new bullet
-            if (nextBulletRegex.test(line)) {
-              break;
+            // Track fenced code blocks: while one is open, capture every line
+            // verbatim so its blank/under-indented lines don't end the item.
+            const inFenceBefore = !!openFence;
+            if (!openFence) {
+              const startCap = codeFenceStartRegex.exec(line);
+              if (startCap) {
+                openFence = { char: startCap[1][0], len: startCap[1].length };
+              }
+            } else {
+              const endCap = codeFenceEndRegex.exec(line);
+              if (endCap && endCap[1][0] === openFence.char && endCap[1].length >= openFence.len) {
+                openFence = null;
+              }
             }
+            const inFence = inFenceBefore || !!openFence;
 
-            // Horizontal rule found
-            if (hrRegex.test(src)) {
-              break;
+            if (!inFence) {
+              // End list item if found start of new bullet
+              if (nextBulletRegex.test(line)) {
+                break;
+              }
+
+              // Horizontal rule found
+              if (hrRegex.test(src)) {
+                break;
+              }
             }
 
             if (line.search(/[^ ]/) >= indent || !line.trim()) { // Dedent if possible
               itemContents += '\n' + line.slice(indent);
-            } else if (!blankLine) { // Until blank line, item doesn't need indentation
+            } else if (inFence || !blankLine) { // Inside a fence, or until blank line, item doesn't need indentation
               itemContents += '\n' + line;
             } else { // Otherwise, improper indentation ends this item
               break;
